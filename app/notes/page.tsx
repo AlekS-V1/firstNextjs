@@ -1,17 +1,26 @@
 // app/notes/page.tsx
 
+"use client";
 
-import { getNotes } from "@/lib/api"; // 1. Імпортуємо функцію
-import NoteList from "../components/NoteList/NoteList";
+import { useState } from "react";
+import NoteList from "@/app/components/NoteList/NoteList";
+import { getNotes, Note } from "@/lib/api";
 
-const Notes = async () => {           // 2. Робимо фукнцію асинхронною
-  const response = await getNotes();     // 3. Виконуємо запит
-  console.log("notes", response);
+const Notes = () => {
+  const [notes, setNotes] = useState<Note[]>([]);
+
+  const handleClick = async () => {
+    const response = await getNotes();
+    if (response?.notes) {
+      setNotes(response.notes);
+    }
+  };
 
   return (
     <section>
-      <h1>Note List</h1>
-      {response?.notes?.length > 0 && <NoteList notes={response.notes} />}
+      <h1>Notes List</h1>
+      <button onClick={handleClick}>Get my notes</button>
+      {notes.length > 0 && <NoteList notes={notes} />}
     </section>
   );
 };
