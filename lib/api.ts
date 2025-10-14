@@ -19,11 +19,16 @@ export type NoteListResponse = {
 // const sui = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
 // const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-axios.defaults.baseURL = "http://localhost:3000/api";
+// axios.defaults.baseURL = "http://localhost:3000/api";
+// Створюємо інстанс axios замість defaults, щоб не дублювати налаштування для кожного запиту
+const nextServer = axios.create({
+  baseURL: "http://localhost:3000/api",
+  withCredentials: true, // дозволяє axios працювати з cookie
+});
 
 export const getNotes = async (categoryId?: string) => {
   // await delay(2000)
-  const res = await axios.get<NoteListResponse>("/notes", {
+  const res = await nextServer.get<NoteListResponse>("/notes", {
     params: { categoryId },
   });
 
@@ -31,7 +36,7 @@ export const getNotes = async (categoryId?: string) => {
 };
 
 export const getSingleNote = async (id: string) => {
-  const res = await axios.get<Note>(`/notes/${id}`);
+  const res = await nextServer.get<Note>(`/notes/${id}`);
   return res.data;
 };
 
@@ -46,7 +51,7 @@ export type Category = {
 };
 
 export const getCategories = async () => {
-  const res = await axios<Category[]>("/categories");
+  const res = await nextServer<Category[]>("/categories");
   return res.data;
 };
 
@@ -57,8 +62,42 @@ export interface NewNoteData {
 }
 
 export const createNote = async (data: NewNoteData) => {
-  const res = await axios.post<Note>("/notes", data);
+  const res = await nextServer.post<Note>("/notes", data);
   console.log(res);
   console.log(res.data);
+  return res.data;
+};
+
+//  створює новий обліковий запис і повертає нам об’єкт користувача
+
+export type RegisterRequest = {
+  email: string;
+  password: string;
+  userName: string;
+};
+
+export type User = {
+  id: string;
+  email: string;
+  userName?: string;
+  photoUrl?: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export const register = async (data: RegisterRequest) => {
+  const res = await nextServer.post<User>("/auth/register", data);
+  return res.data;
+};
+
+//  POST-запит на сервер – надсилає email і пароль, щоб перевірити, чи є такий акаунт та створює сесію або токен і повертає його нам
+
+export type LoginRequest = {
+  email: string;
+  password: string;
+};
+
+export const login = async (data: LoginRequest) => {
+  const res = await nextServer.post<User>("/auth/login", data);
   return res.data;
 };
