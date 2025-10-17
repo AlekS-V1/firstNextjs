@@ -3,7 +3,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Category, createNote, NewNoteData } from "@/lib/api";
+import { Category, createNote, NewNoteData } from "@/lib/api/clientApi";
 import { useMutation } from "@tanstack/react-query";
 import { useNoteDraftStore } from "@/lib/stores/noteStore";
 import React from "react";

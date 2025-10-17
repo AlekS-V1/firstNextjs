@@ -1,12 +1,13 @@
 // components/Header/Header.tsx
 
-import { getCategories } from "@/lib/api";
+// import { getCategories } from "@/lib/api";
 import css from "./Header.module.css";
 import Link from "next/link";
 import CategoriesMenu from "../CategoriesMenu/CategoriesMenu";
+import AuthNavigation from "../AuthNavigation/AuthNavigation";
 
 const Header = async () => {
-  const categories = await getCategories();
+  // const categories = await getCategories();
 
   return (
     <header className={css.header}>
@@ -19,7 +20,7 @@ const Header = async () => {
             <Link href="/">Home</Link>
           </li>
           <li>
-            <CategoriesMenu categories={categories} />
+            <CategoriesMenu />
           </li>
           <li>
             <Link href="/profile">Profile</Link>
@@ -27,12 +28,13 @@ const Header = async () => {
           <li>
             <Link href="/about">About</Link>
           </li>
-          <li>
+          <AuthNavigation />
+          {/* <li>
             <Link href="/sign-in">Login</Link>
           </li>
           <li>
             <Link href="/sign-up">Register</Link>
-          </li>
+          </li> */}
         </ul>
       </nav>
     </header>

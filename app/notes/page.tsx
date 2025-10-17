@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import NoteList from "@/app/components/NoteList/NoteList";
-import { getNotes, Note } from "@/lib/api";
+import { getNotes, Note } from "@/lib/api/clientApi";
 
 const Notes = () => {
   const [notes, setNotes] = useState<Note[]>([]);

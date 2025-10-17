@@ -1,4 +1,4 @@
-import axios from "axios";
+import { nextServer } from "./api";
 
 export type Note = {
   id: string;
@@ -14,17 +14,6 @@ export type NoteListResponse = {
   notes: Note[];
   total: number;
 };
-
-//axios.defaults.baseURL = "https://next-docs-9f0504b0a741.herokuapp.com/";
-// const sui = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
-// const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// axios.defaults.baseURL = "http://localhost:3000/api";
-// Створюємо інстанс axios замість defaults, щоб не дублювати налаштування для кожного запиту
-const nextServer = axios.create({
-  baseURL: "http://localhost:3000/api",
-  withCredentials: true, // дозволяє axios працювати з cookie
-});
 
 export const getNotes = async (categoryId?: string) => {
   // await delay(2000)
@@ -100,4 +89,49 @@ export type LoginRequest = {
 export const login = async (data: LoginRequest) => {
   const res = await nextServer.post<User>("/auth/login", data);
   return res.data;
+};
+
+// щоб дізнатися, чи дійсні поточні токени в браузері, нам потрібно зробити GET-запит до /auth/session
+
+type CheckSessionRequest = {
+  success: boolean;
+};
+
+export const CheckSessionRequest = async () => {
+  const res = await nextServer.get<CheckSessionRequest>("/auth/session");
+  return res.data.success;
+};
+
+// щоб глобальний стан знав про користувача, потрібно зробити GET-запит до /auth/me
+
+export const getMe = async () => {
+  const { data } = await nextServer.get<User>("/auth/me");
+  return data;
+};
+
+// запит до API для правильного виходу/Logout  користувача
+
+export const logout = async (): Promise<void> => {
+  await nextServer.post("/auth/logout");
+};
+
+// форма редагування профілю
+
+export type UpdateUserRequest = {
+  userName?: string;
+  photoUrl?: string;
+};
+
+export const updateMe = async (payload: UpdateUserRequest) => {
+  const res = await nextServer.put<User>("/auth/me", payload);
+  return res.data;
+};
+
+// метод для завантаження файлу на сервер у компоненті EditProfile
+
+export const uploadImage = async (file: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await nextServer.post("/upload", formData);
+  return data.url;
 };

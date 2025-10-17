@@ -2,7 +2,8 @@
 // до стану авторизації з будь-якої сторінки, який міститиме: булеве значення
 // isAuthenticated, об’єкт користувача та методи оновлення цього стану
 
-import { User } from "../api";
+import { create } from "zustand";
+import { User } from "../api/api";
 
 type AuthStore = {
   isAuthenticated: boolean;
@@ -10,3 +11,14 @@ type AuthStore = {
   setUser: (user: User) => void;
   clearIsAuthenticated: () => void;
 };
+
+export const useAuthStore = create<AuthStore>((set) => ({
+  isAuthenticated: false,
+  user: null,
+  setUser: (user: User) => {
+    set(() => ({ user, isAuthenticated: true }));
+  },
+  clearIsAuthenticated: () => {
+    set(() => ({ user: null, isAuthenticated: false }));
+  },
+}));

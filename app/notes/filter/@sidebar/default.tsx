@@ -1,6 +1,6 @@
 // app/notes/filter/@sidebar/default.tsx
 
-import { getCategories } from "@/lib/api";
+import { getCategories } from "@/lib/api/clientApi";
 import Link from "next/link";
 
 const NotesSidebar = async () => {
